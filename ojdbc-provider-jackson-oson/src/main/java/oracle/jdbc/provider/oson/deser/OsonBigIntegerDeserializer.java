@@ -86,8 +86,7 @@ public class OsonBigIntegerDeserializer extends StdScalarDeserializer<BigInteger
    */
   @Override
   public BigInteger deserialize(JsonParser p, DeserializationContext ctxt) throws IOException{
-    if( p instanceof OsonParser) {
-      final OsonParser _parser = (OsonParser)p;
+    if( p instanceof OsonParser _parser) {
       return _parser.getBigIntegerValue();
     }
     else {

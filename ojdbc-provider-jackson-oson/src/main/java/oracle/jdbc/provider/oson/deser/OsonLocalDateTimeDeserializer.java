@@ -125,8 +125,7 @@ public class OsonLocalDateTimeDeserializer extends LocalDateTimeDeserializer {
    */
   @Override
   public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    if(p instanceof OsonParser) {
-      final OsonParser _parser = (OsonParser)p;
+    if(p instanceof OsonParser _parser) {
       if(_parser.currentOsonEvent().equals(OracleJsonParser.Event.VALUE_TIMESTAMP))
         return _parser.readLocalDateTime();
       else

@@ -117,9 +117,9 @@ final class ParameterSetImpl implements ParameterSet {
   }
 
   @Override
-  public boolean equals(Object other) {
-    return other instanceof ParameterSetImpl
-      && ((ParameterSetImpl)other).parameterValues.equals(parameterValues);
+  public boolean equals(Object obj) {
+    return obj instanceof ParameterSetImpl other
+      && other.parameterValues.equals(parameterValues);
   }
 
   /**

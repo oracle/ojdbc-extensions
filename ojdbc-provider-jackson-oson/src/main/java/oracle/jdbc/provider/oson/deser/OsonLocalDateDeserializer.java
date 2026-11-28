@@ -147,8 +147,7 @@ public class OsonLocalDateDeserializer extends LocalDateDeserializer {
     if(_shape != null || _formatter!= DateTimeFormatter.ISO_LOCAL_DATE)
       return super.deserialize(parser, context);
 
-    if (parser instanceof OsonParser) {
-      OsonParser _parser = (OsonParser) parser;
+    if (parser instanceof OsonParser _parser) {
 
       if(_parser.currentOsonEvent().equals(OracleJsonParser.Event.VALUE_DATE)) {
         LocalDateTime dateTime = _parser.readLocalDateTime();

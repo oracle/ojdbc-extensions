@@ -189,10 +189,10 @@ final class InteractiveAuthenticationCache {
     catch (ExecutionException executionException) {
       Throwable cause = executionException.getCause();
 
-      if (cause instanceof Error)
-        throw (Error) cause;
-      else if (cause instanceof RuntimeException)
-        throw (RuntimeException) cause;
+      if (cause instanceof Error error)
+        throw error;
+      else if (cause instanceof RuntimeException runtimeException)
+        throw runtimeException;
       else
         throw new IllegalStateException(cause);
     }

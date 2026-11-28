@@ -84,8 +84,7 @@ public class OsonPeriodSerializer extends StdSerializer<Period> {
    */
   @Override
   public void serialize(Period value, JsonGenerator gen, SerializerProvider provider) throws IOException {
-    if (gen instanceof OsonGenerator) {
-      final OsonGenerator _gen = (OsonGenerator)gen;
+    if (gen instanceof OsonGenerator _gen) {
 
       _gen.writePeriod(value);
     } else {

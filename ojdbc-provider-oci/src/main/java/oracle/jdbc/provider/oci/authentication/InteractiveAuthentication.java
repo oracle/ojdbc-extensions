@@ -389,7 +389,7 @@ final class InteractiveAuthentication {
    *           the key are both positive integers.
    */
   private static String encodeJwk(PublicKey publicKey) {
-    if (! (publicKey instanceof RSAPublicKey)) {
+    if (! (publicKey instanceof RSAPublicKey rsaPublicKey)) {
       throw new IllegalStateException(
         "Not an RSA public key: " + publicKey.getClass());
     }
@@ -397,9 +397,9 @@ final class InteractiveAuthentication {
     return format(
       "{ \"kty\": \"RSA\", \"n\": \"%s\", \"e\": \"%s\", \"kid\": \"Ignored\" }",
       Base64.getUrlEncoder().encodeToString(
-        ((RSAPublicKey)publicKey).getModulus().toByteArray()),
+        rsaPublicKey.getModulus().toByteArray()),
       Base64.getUrlEncoder().encodeToString(
-        ((RSAPublicKey)publicKey).getPublicExponent().toByteArray()));
+        rsaPublicKey.getPublicExponent().toByteArray()));
   }
 
   /**

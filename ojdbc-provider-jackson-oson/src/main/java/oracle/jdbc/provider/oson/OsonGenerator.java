@@ -141,8 +141,8 @@ public class OsonGenerator extends GeneratorBase {
   @Override
   protected void _releaseBuffers() {
     logger.log(Level.FINEST, "_releaseBuffers");
-    if(out instanceof ByteArrayOutputStream)
-      ((ByteArrayOutputStream) out).reset();
+    if(out instanceof ByteArrayOutputStream baos)
+      baos.reset();
   }
 
   /**
@@ -563,9 +563,9 @@ public class OsonGenerator extends GeneratorBase {
   public void writeDate(Date value) throws IOException {
     _verifyValueWrite("write date");
 
-    if(value instanceof java.sql.Date) {
+    if(value instanceof java.sql.Date sqlDate) {
       logger.log(Level.FINEST, "writeDate: java.sql.Date");
-      DATE dd = new DATE((java.sql.Date)value);
+      DATE dd = new DATE(sqlDate);
       OracleJsonDate jsonDate = new OracleJsonDateImpl(dd.shareBytes());
       gen.write(jsonDate);
     }else {

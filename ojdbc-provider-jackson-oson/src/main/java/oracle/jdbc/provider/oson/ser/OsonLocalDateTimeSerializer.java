@@ -111,8 +111,8 @@ public class OsonLocalDateTimeSerializer extends LocalDateTimeSerializer {
       return;
     }
 
-    if (gen instanceof OsonGenerator) {
-      ((OsonGenerator) gen).writeLocalDateTime(value);
+    if (gen instanceof OsonGenerator generator) {
+      generator.writeLocalDateTime(value);
     }
     else {
       super.serialize(value, gen, provider);

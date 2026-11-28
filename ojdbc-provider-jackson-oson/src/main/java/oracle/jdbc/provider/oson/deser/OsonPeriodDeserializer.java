@@ -84,8 +84,7 @@ public class OsonPeriodDeserializer extends StdScalarDeserializer<Period> {
    */
   @Override
   public Period deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    if (p instanceof OsonParser) {
-      final OsonParser _parser = (OsonParser)p;
+    if (p instanceof OsonParser _parser) {
 
       return _parser.readPeriod();
 

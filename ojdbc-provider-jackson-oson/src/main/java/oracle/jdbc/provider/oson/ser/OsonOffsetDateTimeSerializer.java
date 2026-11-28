@@ -117,8 +117,7 @@ public class OsonOffsetDateTimeSerializer extends OffsetDateTimeSerializer {
       super.serialize(value, gen, provider);
       return;
     }
-    if ( gen instanceof OsonGenerator) {
-      final OsonGenerator _gen = (OsonGenerator)gen;
+    if ( gen instanceof OsonGenerator _gen) {
 
       _gen.writeOffsetDateTime(value);
     }

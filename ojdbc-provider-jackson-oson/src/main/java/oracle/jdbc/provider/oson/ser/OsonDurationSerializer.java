@@ -111,8 +111,8 @@ public class OsonDurationSerializer extends DurationSerializer {
    */
   @Override
   public void serialize(Duration value, JsonGenerator gen, SerializerProvider provider) throws IOException {
-    if (gen instanceof OsonGenerator) {
-      ((OsonGenerator) gen).writeDuration(value);
+    if (gen instanceof OsonGenerator generator) {
+      generator.writeDuration(value);
     }
     else {
       super.serialize(value, gen, provider);

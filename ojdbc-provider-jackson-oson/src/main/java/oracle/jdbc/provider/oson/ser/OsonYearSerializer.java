@@ -100,8 +100,7 @@ public class OsonYearSerializer extends YearSerializer {
    */
   @Override
   public void serialize(Year value, JsonGenerator gen, SerializerProvider provider) throws IOException {
-    if (gen instanceof OsonGenerator) {
-      final OsonGenerator _gen = (OsonGenerator)gen;
+    if (gen instanceof OsonGenerator _gen) {
 
       _gen.writeNumber(value.getValue());
     }

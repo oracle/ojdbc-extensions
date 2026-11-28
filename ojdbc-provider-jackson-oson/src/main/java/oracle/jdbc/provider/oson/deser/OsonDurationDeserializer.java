@@ -119,8 +119,7 @@ public class OsonDurationDeserializer extends DurationDeserializer {
    */
   @Override
   public Duration deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    if(p instanceof OsonParser) {
-      final OsonParser _parser = (OsonParser)p;
+    if(p instanceof OsonParser _parser) {
       if(_parser.currentOsonEvent().equals(OracleJsonParser.Event.VALUE_INTERVALDS))
         return _parser.readDuration();
       else
