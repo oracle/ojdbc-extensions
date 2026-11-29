@@ -47,7 +47,7 @@ import java.lang.StringBuilder;
 import java.util.Map;
 import java.util.Objects;
 import org.pkl.config.java.mapper.Named;
-import org.pkl.config.java.mapper.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.pkl.core.Duration;
 
 /**
