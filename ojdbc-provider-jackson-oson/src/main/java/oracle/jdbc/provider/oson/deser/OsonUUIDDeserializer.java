@@ -38,7 +38,6 @@
 
 package oracle.jdbc.provider.oson.deser;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -46,8 +45,11 @@ import com.fasterxml.jackson.databind.deser.std.StdScalarDeserializer;
 import com.fasterxml.jackson.databind.deser.std.UUIDDeserializer;
 import oracle.jdbc.provider.oson.OsonParser;
 
+import static java.nio.ByteOrder.BIG_ENDIAN;
+
 import java.io.IOException;
-import java.nio.ByteBuffer;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.util.UUID;
 
 /**
@@ -69,6 +71,9 @@ public class OsonUUIDDeserializer extends StdScalarDeserializer<UUID> {
    * Fallback Jackson `UUIDDeserializer` for standard cases.
    */
   public static final UUIDDeserializer UUID_DESERIALIZER = new UUIDDeserializer();
+  
+  private static final VarHandle BA_AS_LONG = MethodHandles.byteArrayViewVarHandle(long[].class, BIG_ENDIAN)
+      .withInvokeExactBehavior();
 
   /**
    * Default constructor.
@@ -95,9 +100,8 @@ public class OsonUUIDDeserializer extends StdScalarDeserializer<UUID> {
     if (p instanceof OsonParser
             && p.currentToken().equals(JsonToken.VALUE_EMBEDDED_OBJECT)) {
       byte[] bytes = p.getBinaryValue();
-      ByteBuffer byteBuffer = ByteBuffer.wrap(bytes);
-      long mostSignificantBits = byteBuffer.getLong();
-      long leastSignificantBits = byteBuffer.getLong();
+      long mostSignificantBits = (long) BA_AS_LONG.get(bytes, 0);
+      long leastSignificantBits = (long) BA_AS_LONG.get(bytes, 8);
       return new UUID(mostSignificantBits, leastSignificantBits);
     } else {
       return UUID_DESERIALIZER.deserialize(p,ctxt);
