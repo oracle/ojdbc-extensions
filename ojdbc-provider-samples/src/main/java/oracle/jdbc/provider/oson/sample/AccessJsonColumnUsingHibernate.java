@@ -70,7 +70,7 @@ public class AccessJsonColumnUsingHibernate {
 
       // Getting the data
       String hql = "select b.emp FROM JsonOsonSample b";
-      Query query = session.createQuery(hql);
+      Query<Emp> query = session.createQuery(hql, Emp.class);
       List<Emp> results = query.list();
 
       for (Emp empResult : results) {
