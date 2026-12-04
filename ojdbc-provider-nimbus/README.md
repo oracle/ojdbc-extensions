@@ -66,7 +66,7 @@ This provider won't work if you're [mapping a USER to an Identity in Oracle Clou
 For that scenario, you should use the [OCI Token Provider](../ojdbc-provider-oci/README.md#access-token-provider) 
 from the ojdbc-provider-oci module instead.
 
-Any application using version 19 or newer of Oracle JDBC 
+Any application using version 23 or newer of Oracle JDBC 
 (ojdbc8/ojdbc11/etc) can use this provider without changing code of the 
 application or updating any libraries it depends on. The only changes
 required are to include the provider on the class/module path, and to configure

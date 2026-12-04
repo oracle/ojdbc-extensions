@@ -47,12 +47,6 @@ JDK versions. The coordinates for the latest release are:
   <version>1.1.1</version>
 </dependency>
 ```
-### Note
-This module does not include the Oracle JDBC driver. Your application must
-declare its own driver (`ojdbc8`, `ojdbc11`, `ojdbc17`), and no exclusion
-of `ojdbc8` is needed. See
-[Oracle JDBC Driver Dependency](../README.md#oracle-jdbc-driver-dependency)
-for details, including how to find the driver version used by each release.
 
 ## Running This Jar Directly
 
