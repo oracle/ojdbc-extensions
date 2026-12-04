@@ -38,11 +38,9 @@
 
 package oracle.jdbc.provider.oson.test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import oracle.jdbc.OracleType;
 import oracle.jdbc.datasource.impl.OracleDataSource;
 import oracle.jdbc.provider.TestProperties;
-import oracle.jdbc.provider.oson.OsonFactory;
 import oracle.jdbc.provider.oson.OsonTestProperty;
 import oracle.jdbc.provider.oson.model.EmployeeInstances;
 import oracle.jdbc.provider.oson.model.Employee;
@@ -65,21 +63,6 @@ public class DBTest {
    * The connection to the Oracle database.
    */
   Connection conn = null;
-
-  /**
-   * The OSON factory for creating OSON parsers and generators.
-   */
-  OsonFactory osonFactory = new OsonFactory();
-
-  /**
-   * The {@code ObjectMapper} used for OSON processing.
-   */
-  ObjectMapper om = new ObjectMapper(osonFactory);
-
-  /**
-   * The byte array that holds the serialized object data.
-   */
-  byte[] objectBytes = null;
 
   /**
    * The implyee instance inserted into DB.
