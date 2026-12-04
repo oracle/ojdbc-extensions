@@ -117,7 +117,7 @@ public class JacksonOsonSampleUtil {
     phone.put("number", "999-888-7777");
     phone.put("type", "HOME");
     phones.add(phone);
-    node.put("phoneNumbers", phones);
+    node.set("phoneNumbers", phones);
     return node;
   }
 
