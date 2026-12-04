@@ -162,12 +162,12 @@ separate jar file. Coordinates can be found by visiting the links above.
 
 The providers in this project are extensions of the Oracle JDBC driver and
 do not include the driver itself. Every module declares the Oracle JDBC
-driver (`ojdbc8`) as a `provided` dependency, which means:
+driver (`ojdbc17`) as a `provided` dependency, which means:
 
 - The driver is **not** added to your application as a transitive dependency.
-- Your application must declare its own Oracle JDBC driver, such as `ojdbc8`,
+- Your application must declare its own Oracle JDBC driver, such as `ojdbc17`,
   `ojdbc11`, or `ojdbc17`, depending on your Java version.
-- You do **not** need to exclude `ojdbc8` when using a different driver.
+- You do **not** need to exclude `ojdbc17` when using a different driver.
 
 For example:
 
@@ -182,7 +182,7 @@ For example:
 <!-- Your own Oracle JDBC driver -->
 <dependency>
   <groupId>com.oracle.database.jdbc</groupId>
-  <artifactId>ojdbc11</artifactId>
+  <artifactId>ojdbc17</artifactId>
   <version>${oracle.jdbc.version}</version>
 </dependency>
 ```
