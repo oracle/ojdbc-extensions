@@ -40,11 +40,21 @@ package oracle.jdbc.provider.oson.test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import oracle.jdbc.provider.oson.JacksonOsonConverter;
 import oracle.jdbc.provider.oson.OsonFactory;
+import oracle.sql.json.OracleJsonFactory;
+import oracle.sql.json.OracleJsonGenerator;
+import oracle.sql.json.OracleJsonObject;
+import oracle.sql.json.OracleJsonParser;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -109,5 +119,82 @@ class JacksonOsonConverterTest {
   void converterRejectsNullFactory() {
     assertThrows(NullPointerException.class,
         () -> new JacksonOsonConverter(null));
+  }
+
+  /**
+   * Tests that the two-argument constructor rejects null arguments.
+   */
+  @Test
+  void converterRejectsNullFactoryOrMapper() {
+    OsonFactory factory = new OsonFactory();
+    ObjectMapper mapper = JacksonOsonConverter.createDefaultObjectMapper(factory);
+
+    assertThrows(NullPointerException.class,
+        () -> new JacksonOsonConverter(null, mapper));
+    assertThrows(NullPointerException.class,
+        () -> new JacksonOsonConverter(factory, null));
+    assertThrows(NullPointerException.class,
+        () -> JacksonOsonConverter.createDefaultObjectMapper(null));
+  }
+
+  /**
+   * Tests that the default mapper has the same configuration as the mapper of
+   * a converter created without a custom mapper.
+   */
+  @Test
+  void defaultObjectMapperMatchesConverterMapper() {
+    OsonFactory factory = new OsonFactory();
+    ObjectMapper defaultMapper = JacksonOsonConverter.createDefaultObjectMapper(factory);
+    ObjectMapper converterMapper = new JacksonOsonConverter(factory).createObjectMapper();
+
+    assertNotSame(defaultMapper, converterMapper);
+    assertEquals(converterMapper.getRegisteredModuleIds(), defaultMapper.getRegisteredModuleIds());
+    assertEquals(
+        converterMapper.isEnabled(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS),
+        defaultMapper.isEnabled(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS));
+  }
+
+  /**
+   * Tests that a converter created with a custom mapper uses that mapper to
+   * serialize and deserialize values.
+   */
+  @Test
+  void converterUsesSuppliedMapper() {
+    OsonFactory factory = new OsonFactory();
+    ObjectMapper mapper = JacksonOsonConverter.createDefaultObjectMapper(factory);
+    mapper.setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+    JacksonOsonConverter converter = new JacksonOsonConverter(factory, mapper);
+
+    OracleJsonFactory jsonFactory = new OracleJsonFactory();
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    try (OracleJsonGenerator generator = jsonFactory.createJsonBinaryGenerator(out)) {
+      converter.serialize(generator, new NamedValue("x"));
+    }
+
+    OracleJsonObject written = jsonFactory
+        .createJsonBinaryValue(ByteBuffer.wrap(out.toByteArray()))
+        .asJsonObject();
+    assertEquals("x", written.getString("first_name"));
+    assertFalse(written.containsKey("firstName"));
+
+    try (OracleJsonParser parser = jsonFactory.createJsonBinaryParser(
+        new ByteArrayInputStream(out.toByteArray()))) {
+      NamedValue read = (NamedValue) converter.deserialize(parser, NamedValue.class);
+      assertEquals("x", read.firstName);
+    }
+  }
+
+  /**
+   * Simple bean used to check the naming strategy of a supplied mapper.
+   */
+  public static class NamedValue {
+    public String firstName;
+
+    public NamedValue() {
+    }
+
+    NamedValue(String firstName) {
+      this.firstName = firstName;
+    }
   }
 }
