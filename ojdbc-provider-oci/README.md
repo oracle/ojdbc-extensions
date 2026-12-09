@@ -6,13 +6,13 @@ Oracle Cloud Infrastructure (OCI).
 ## Centralized Config Providers
 
 <dl>
+<dt><a href="#oci-object-storage-config-provider">OCI Object Storage Config 
+Provider</a></dt>
+<dd>Provides connection properties managed by the Object Storage service</dd>
 <dt><a href="#oci-database-tools-connections-config-provider">OCI Database 
 Tools Connections Config Provider</a></dt>
 <dd>Provides connection properties managed by the Database Tools Connection 
 service</dd>
-<dt><a href="#oci-object-storage-config-provider">OCI Object Storage Config 
-Provider</a></dt>
-<dd>Provides connection properties managed by the Object Storage service</dd>
 <dt><a href="#oci-vault-config-provider">OCI Vault Config Provider</a></dt>
 <dd>Provides connection properties managed by the Vault service</dd>
 <dt><a href="#configuration-payload-parsers-json-pkl-and-other-parsers">Configuration Payload Parsers (JSON, Pkl, and Other Parsers)</a></dt>
@@ -104,63 +104,6 @@ provider needs, and how to authenticate, then generates the matching
 You can repeat either choice as many times as you like to build up multiple
 providers or URLs, then export everything at once, either printed to the
 terminal or appended to a file.
-
-## OCI Database Tools Connections Config Provider
-
-The OCI Database Tools Connections is a managed service that can be used to configure connections to a database.
-The created resource stores connection properties, including user, password and wallet (these last two optionally as references to a secret in OCI Vault).
-
-Users only need to indicate the OCID of the resource using the following syntax, where option-value pairs separated by `&` are optional authentication parameters that vary by provider:
-
-<pre>
-jdbc:oracle:thin:@config-ocidbtools://{oci-database-tools-ocid}[?option1=value1&option2=value2...]
-</pre> 
-
-For more details about the option-value pairs, see [Common Parameters for Centralized Config Providers](#common-parameters-for-centralized-config-providers).
-
-For example:
-
-<pre>
-jdbc:oracle:thin:@config-ocidbtools://ocid1.databasetoolsconnection.oc1.phx.ama...
-</pre>
-
-Provider can now support Database Tools Connections with Proxy Authentication,
-only if username is provided in Proxy Authentication Info, without the password and roles.
-
-The key stores of a Database Tools Connection can be of type SSO, PKCS12, PEM,
-Java KeyStore or Java TrustStore. For PKCS12 and PEM key stores, the key store
-password is passed to the driver as the `oracle.net.wallet_password` property.
-A PKCS12 key store requires Oracle JDBC driver version 23.26.4 or later, and
-may also need the Oracle PKI provider, as described in
-[Wallet_location JSON Object](#wallet_location-json-object).
-
-### Change Notifications with Webhooks
-
-The OCI Database Tools Connections provider can evict cached connection
-properties when it receives an event for the configured Database Tools Connection.
-
-#### OCI Administrator
-
-1. In Notifications, create a topic and an **HTTPS (Custom URL)** subscription
-   for the provider's webhook. Use a separate rule, topic, and endpoint from
-   those used for Object Storage events. See [OCI HTTPS subscription setup](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/create-subscription-https.htm)
-   and [subscription confirmation](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/confirm-subscription.htm).
-2. In OCI Events, create a rule in the Database Tools Connection's compartment:
-   - **Condition:** Event Type.
-   - **Service Name:** Database Tools.
-   - **Event Types:** Database Tools Connection - Update End and Database Tools
-     Connection - Delete End ([event reference](https://docs.oracle.com/en-us/iaas/database-tools/doc/events.html)).
-   - **Action Type:** Notifications.
-   - **Notifications Compartment:** the compartment containing the topic.
-   - **Topic:** select the topic created in step 1.
-
-#### OCI Database Tools Connections Provider
-
-Use the provider listener and endpoint requirements described in [OCI Object
-Storage webhook setup](#configuration-updates-with-webhooks). The listener
-associates the event's connection OCID with the cached configuration location.
-When a matching event arrives, it evicts that cache entry; the next lookup
-retrieves the current connection properties.
 
 ## OCI Object Storage Config Provider
 The Oracle Data Source uses a new prefix `jdbc:oracle:thin:@config-ociobject://` to be able to identify that the configuration parameters should be loaded using OCI Object Storage. Users only need to indicate the URL Path of the Object containing the configuration payload using the following syntax, where option-value pairs separated by `&` are optional authentication parameters that vary by provider:
@@ -330,6 +273,66 @@ the listener. The event's `data.resourceId` identifies the object and can be use
 to ensure that only events for the configured object evict its cache entry. Use
 a unique listener port and path for each configured object URL, or filter events
 by `data.resourceId` if a listener handles multiple objects.
+
+## OCI Database Tools Connections Config Provider
+
+The OCI Database Tools Connections is a managed service that can be used to configure connections to a database.
+The created resource stores connection properties, including user, password and wallet (these last two optionally as references to a secret in OCI Vault).
+
+Users only need to indicate the OCID of the resource using the following syntax, where option-value pairs separated by `&` are optional authentication parameters that vary by provider:
+
+<pre>
+jdbc:oracle:thin:@config-ocidbtools://{oci-database-tools-ocid}[?option1=value1&option2=value2...]
+</pre> 
+
+For more details about the option-value pairs, see [Common Parameters for Centralized Config Providers](#common-parameters-for-centralized-config-providers).
+
+For example:
+
+<pre>
+jdbc:oracle:thin:@config-ocidbtools://ocid1.databasetoolsconnection.oc1.phx.ama...
+</pre>
+
+Provider can now support Database Tools Connections with Proxy Authentication,
+only if username is provided in Proxy Authentication Info, without the password and roles.
+
+The key stores of a Database Tools Connection can be of type SSO, PKCS12, PEM,
+Java KeyStore or Java TrustStore. For PKCS12 and PEM key stores, the key store
+password is passed to the driver as the `oracle.net.wallet_password` property.
+A PKCS12 key store requires Oracle JDBC driver version 23.26.4 or later, and
+may also need the Oracle PKI provider, as described in
+[Wallet_location JSON Object](#wallet_location-json-object).
+
+### Change Notifications with Webhooks
+
+The OCI Database Tools Connections provider can evict cached connection
+properties when it receives an event for the configured Database Tools Connection.
+
+#### OCI Administrator
+
+1. Follow the [Configuration Updates with Webhooks](#configuration-updates-with-webhooks)
+   section under OCI Object Storage to create a Notifications topic and HTTPS
+   (Custom URL) subscription. Use a separate topic and endpoint for Database
+   Tools events.
+2. In OCI Events, create a rule in the Database Tools Connection's compartment
+   with the following conditions:
+   - **Condition:** Event Type.
+   - **Service Name:** Database Tools.
+   - **Event Type:** Database Tools Connection - Update or Database Tools
+     Connection - Delete.
+3. Add an action to the rule:
+   - **Action Type:** Notifications.
+   - **Notifications Compartment:** the compartment containing the topic.
+   - **Topic:** the topic created in step 1.
+
+#### OCI Database Tools Connections Provider
+
+Use the listener, endpoint, and cache invalidation guidance in the
+[Configuration Updates with Webhooks](#configuration-updates-with-webhooks)
+section under OCI Object Storage. The listener
+associates the event's connection OCID with the cached configuration location.
+When a matching event arrives, it evicts that cache entry; the next lookup
+retrieves the current connection properties.
 
 ## OCI Vault Config Provider
 Apart from OCI Object Storage, users can also store a configuration payload in the content of OCI Vault Secret. Users need to indicate the OCID of the Secret with the following syntax:
