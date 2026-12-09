@@ -45,6 +45,7 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
 import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
+import com.fasterxml.jackson.core.type.WritableTypeId;
 import oracle.jdbc.provider.oson.OsonGenerator;
 
 import java.io.IOException;
@@ -119,9 +120,49 @@ public class OsonLocalDateTimeSerializer extends LocalDateTimeSerializer {
     }
   }
 
+  /**
+   * Serializes a {@link LocalDateTime} together with its type information.
+   *
+   * <p>Jackson calls this method instead of {@link #serialize} when type
+   * information must be written with the value, for example when default typing
+   * is enabled on the {@code ObjectMapper} or {@code @JsonTypeInfo} is used.</p>
+   *
+   * <p>When the value is written to OSON without a custom format, the type
+   * information is written around the value, and the value itself is written by
+   * {@link #serialize} as a native OSON timestamp, the same as without type
+   * information. Otherwise, the default Jackson behavior is used.</p>
+   *
+   * @param value the value to serialize
+   * @param gen the generator used to write the value
+   * @param provider the serializer provider
+   * @param typeSer the serializer that writes the type information
+   * @throws IOException if the value cannot be written
+   */
   @Override
-  public void serializeWithType(LocalDateTime value, JsonGenerator g, SerializerProvider provider, TypeSerializer typeSer) throws IOException {
-    super.serializeWithType(value, g, provider, typeSer);
+  public void serializeWithType(LocalDateTime value, JsonGenerator gen, SerializerProvider provider,
+                                TypeSerializer typeSer) throws IOException {
+    if (!writesNativeOson(gen)) {
+      super.serializeWithType(value, gen, provider, typeSer);
+      return;
+    }
+    WritableTypeId typeId = typeSer.writeTypePrefix(gen,
+        typeSer.typeId(value, JsonToken.VALUE_EMBEDDED_OBJECT));
+    serialize(value, gen, provider);
+    typeSer.writeTypeSuffix(gen, typeId);
+  }
+
+  /**
+   * Returns {@code true} if {@link #serialize} writes the value as a native
+   * OSON value: the generator is an {@link OsonGenerator} and no custom format
+   * or shape is configured.
+   *
+   * @param gen the generator used to write the value
+   * @return {@code true} if the value is written as a native OSON value
+   */
+  private boolean writesNativeOson(JsonGenerator gen) {
+    return gen instanceof OsonGenerator
+        && _formatter == null
+        && (_shape == null || _shape == JsonFormat.Shape.ANY);
   }
 
   @Override
