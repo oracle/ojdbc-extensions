@@ -134,6 +134,34 @@ A PKCS12 key store requires Oracle JDBC driver version 23.26.4 or later, and
 may also need the Oracle PKI provider, as described in
 [Wallet_location JSON Object](#wallet_location-json-object).
 
+### Change Notifications with Webhooks
+
+The OCI Database Tools Connections provider can evict cached connection
+properties when it receives an event for the configured Database Tools Connection.
+
+#### OCI Administrator
+
+1. In Notifications, create a topic and an **HTTPS (Custom URL)** subscription
+   for the provider's webhook. Use a separate rule, topic, and endpoint from
+   those used for Object Storage events. See [OCI HTTPS subscription setup](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/create-subscription-https.htm)
+   and [subscription confirmation](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/confirm-subscription.htm).
+2. In OCI Events, create a rule in the Database Tools Connection's compartment:
+   - **Condition:** Event Type.
+   - **Service Name:** Database Tools.
+   - **Event Types:** Database Tools Connection - Update End and Database Tools
+     Connection - Delete End ([event reference](https://docs.oracle.com/en-us/iaas/database-tools/doc/events.html)).
+   - **Action Type:** Notifications.
+   - **Notifications Compartment:** the compartment containing the topic.
+   - **Topic:** select the topic created in step 1.
+
+#### OCI Database Tools Connections Provider
+
+Use the provider listener and endpoint requirements described in [OCI Object
+Storage webhook setup](#configuration-updates-with-webhooks). The listener
+associates the event's connection OCID with the cached configuration location.
+When a matching event arrives, it evicts that cache entry; the next lookup
+retrieves the current connection properties.
+
 ## OCI Object Storage Config Provider
 The Oracle Data Source uses a new prefix `jdbc:oracle:thin:@config-ociobject://` to be able to identify that the configuration parameters should be loaded using OCI Object Storage. Users only need to indicate the URL Path of the Object containing the configuration payload using the following syntax, where option-value pairs separated by `&` are optional authentication parameters that vary by provider:
 
@@ -268,6 +296,40 @@ This property should be included inside the jdbc object of the JSON payload:
 `Security.insertProviderAt(new oracle.security.pki.OraclePKIProvider(), 1)`.</i>
 
 <i>*Note: When storing a wallet as a secret in OCI Vault, choose the Plain-Text secret type template instead of Base64 to prevent double decoding when the provider retrieves the value.</i> 
+
+### Configuration Updates with Webhooks
+
+OCI Object Storage change events can notify the provider's webhook so it can
+evict the cached configuration. The next lookup fetches the updated object.
+
+#### OCI Administrator
+
+1. In the bucket containing the configuration object, enable **Emit Object
+   Events** ([bucket instructions](https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/managingbuckets_topic-To_enable_or_disable_emitting_events_for_object_state_changes.htm)).
+2. In Notifications, create a topic and add an **HTTPS (Custom URL)** subscription
+   for the provider's webhook. The endpoint must be publicly accessible, use a
+   CA-trusted certificate, accept POST requests, and have no query parameters.
+   Notifications' connection and read timeouts are five seconds. Confirm the
+   subscription by opening the confirmation URL sent to the endpoint ([subscription setup](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/create-subscription-https.htm),
+   [confirmation](https://docs.oracle.com/en-us/iaas/Content/Notification/Tasks/confirm-subscription.htm)).
+3. In OCI Events, create a rule in the bucket's compartment with **Service Name**
+   **Object Storage** and event types **Object - Update** and **Object - Delete**
+   (`com.oraclecloud.objectstorage.updateobject` and
+   `com.oraclecloud.objectstorage.deleteobject`). Optionally filter the rule by
+   bucket name. Set **Action Type** to **Notifications**, then select the
+   **Notifications Compartment** and **Topic** created in step 2 ([event types](https://docs.oracle.com/en-us/iaas/Content/Events/Reference/eventsproducers.htm),
+   [Events setup](https://docs.oracle.com/en-us/iaas/Content/Events/Concepts/eventsgetstarted.htm)).
+
+#### OCI Object Storage Provider
+
+The provider includes a Servlet listener. For a standalone Java application, set
+`EVENT_LISTENER_PORT` as an option on the provider JDBC URL to start the listener;
+without this option, the listener is not started. `EVENT_LISTENER_PATH` is
+optional and defaults to `/`. Route the public HTTPS subscription endpoint to
+the listener. The event's `data.resourceId` identifies the object and can be used
+to ensure that only events for the configured object evict its cache entry. Use
+a unique listener port and path for each configured object URL, or filter events
+by `data.resourceId` if a listener handles multiple objects.
 
 ## OCI Vault Config Provider
 Apart from OCI Object Storage, users can also store a configuration payload in the content of OCI Vault Secret. Users need to indicate the OCID of the Secret with the following syntax:

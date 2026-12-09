@@ -147,6 +147,7 @@ The sample code below executes as expected with the previous configuration (and 
     if (rs.next())
       System.out.println("select sysdate from dual: " + rs.getString(1));
 ```
+
 ### Password JSON Object
 
 For the JSON type of provider (Azure Key Vault, HTTP/HTTPS, File) the password is an object itself with the following spec:
@@ -206,6 +207,48 @@ This property should be included inside the jdbc object of the JSON payload:
 
 <i>*Note: When storing a wallet in Azure Key Vault, store the raw Base64-encoded wallet bytes directly. The provider will automatically detect and handle the encoding correctly.</i>
 
+### Configuration Updates with Webhooks
+
+Azure App Configuration change events can be sent to the provider's webhook so
+the provider can evict the matching cached configuration. The next lookup then
+loads the current values from App Configuration.
+
+#### Azure Administrator
+
+1. In Event Grid, create a system topic with topic type **Microsoft Azure App
+   Configuration**. Select the subscription, resource group, and App
+   Configuration store that contains the configuration.
+2. On the system topic, create an event subscription with these settings:
+  - **Event Schema:** Event Grid Schema.
+  - **Event Types:** `Microsoft.AppConfiguration.KeyValueModified` and
+    `Microsoft.AppConfiguration.KeyValueDeleted` ([event reference](https://learn.microsoft.com/en-us/azure/event-grid/event-schema-app-configuration)).
+  - **Endpoint Type:** Webhook.
+  - **Endpoint:** the reachable URL for the provider's webhook. In a servlet
+    deployment, use the `ojdbc-provider-azure` path.
+
+See Microsoft's [App Configuration and Event Grid setup](https://learn.microsoft.com/en-us/azure/azure-app-configuration/howto-app-configuration-event)
+for the complete portal and CLI steps.
+
+#### Azure App Configuration Provider
+
+The provider supplies a Servlet mapped to the `ojdbc-provider-azure` path for
+servlet deployments; the servlet API dependency is provided by the runtime. For
+a standalone Java application, set `EVENT_LISTENER_PORT` as an option on the
+provider JDBC URL to start the listener. If the port is omitted, the listener is
+not started; `EVENT_LISTENER_PATH` is optional and defaults to `/`.
+
+When the event subscription is created, Event Grid sends a subscription
+validation event to the webhook. Complete the validation handshake: for the
+synchronous handshake, return HTTP 200 with a body such as
+`{"validationResponse":"<validationCode>"}`; for manual validation, return HTTP
+200 and send a GET request to the `validationUrl` in the event within 10 minutes.
+See [Event Grid webhook endpoint validation](https://learn.microsoft.com/en-us/azure/event-grid/end-point-validation-event-grid-events-schema).
+
+After validation, Event Grid sends key-value change events containing the key
+and label. The provider uses the event to identify and evict the corresponding
+configuration location from its cache. Use a distinct listener port and path for
+each App Configuration URL, including its key prefix and label, or filter events
+by key and label when sharing a listener.
 
 ## Azure Vault Config Provider
 Similar to [OCI Vault Config Provider](../ojdbc-provider-oci/README.md#oci-vault-config-provider), a configuration payload can also be stored in the content of Azure Key Vault Secret.
