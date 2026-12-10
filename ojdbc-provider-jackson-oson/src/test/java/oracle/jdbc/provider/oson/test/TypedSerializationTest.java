@@ -66,6 +66,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -78,6 +79,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -171,7 +173,10 @@ class TypedSerializationTest {
         Arguments.of("LocalDateTime", LocalDateTime.of(2026, 1, 15, 10, 30)),
         Arguments.of("OffsetDateTime", OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, ZoneOffset.UTC)),
         Arguments.of("Duration", Duration.ofMinutes(90)),
-        Arguments.of("Year", Year.of(2026)));
+        Arguments.of("Year", Year.of(2026)),
+        Arguments.of("UUID", UUID.fromString("123e4567-e89b-12d3-a456-426614174000")),
+        Arguments.of("Timestamp", Timestamp.valueOf("2026-01-15 10:30:00")),
+        Arguments.of("java.sql.Date", java.sql.Date.valueOf("2026-01-15")));
   }
 
 

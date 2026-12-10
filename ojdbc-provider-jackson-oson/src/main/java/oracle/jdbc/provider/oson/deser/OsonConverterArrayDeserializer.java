@@ -38,11 +38,13 @@
 
 package oracle.jdbc.provider.oson.deser;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import jakarta.persistence.AttributeConverter;
 
 import java.io.IOException;
@@ -123,5 +125,50 @@ public class OsonConverterArrayDeserializer<T> extends JsonDeserializer<T[]> {
     }
     T[] array = (T[]) Array.newInstance(elementType, result.size());
     return result.toArray(array);
+  }
+
+  /**
+   * Deserializes an array written with type information, converting its
+   * elements with the {@code AttributeConverter}.
+   *
+   * <p>Jackson calls this method instead of {@link #deserialize} when the
+   * value has type information, for example when default typing is enabled on
+   * the {@code ObjectMapper} or {@code @JsonTypeInfo} is used. The type
+   * information is written as {@code ["class name", value]}, or as
+   * {@code {"class name": value}} when {@link JsonTypeInfo.As#WRAPPER_OBJECT} is
+   * used. The class name is skipped, and the value is read by
+   * {@link #deserialize}, the same as without type information. Jackson cannot
+   * do this itself, because it reads the value with the deserializer of the
+   * class, not with this deserializer.</p>
+   *
+   * <p>A value that is not written in one of these forms is read by Jackson, as
+   * before.</p>
+   *
+   * @param p the parser used to read the value
+   * @param ctxt the deserialization context
+   * @param typeDeserializer the deserializer of the type information
+   * @return the deserialized value
+   * @throws IOException if the value cannot be read
+   */
+  @Override
+  public Object deserializeWithType(JsonParser p, DeserializationContext ctxt,
+                                    TypeDeserializer typeDeserializer) throws IOException {
+    boolean inObject = typeDeserializer.getTypeInclusion() == JsonTypeInfo.As.WRAPPER_OBJECT;
+    JsonToken start = inObject ? JsonToken.START_OBJECT : JsonToken.START_ARRAY;
+    JsonToken end = inObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+    if (p.currentToken() != start) {
+      return typeDeserializer.deserializeTypedFromAny(p, ctxt);
+    }
+    p.nextToken(); // the class name
+    p.nextToken(); // the value
+    if (!p.isExpectedStartArrayToken()) {
+      return ctxt.reportInputMismatch(this,
+          "Expected an array after the type information");
+    }
+    Object value = deserialize(p, ctxt);
+    if (p.nextToken() != end) {
+      ctxt.reportWrongTokenException(this, end, "Expected the end of the type information");
+    }
+    return value;
   }
 }
