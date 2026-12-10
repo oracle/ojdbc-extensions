@@ -119,6 +119,8 @@ public class OsonSerializableDeserializer extends JsonDeserializer<Object> {
     boolean inObject = typeDeserializer.getTypeInclusion() == JsonTypeInfo.As.WRAPPER_OBJECT;
     JsonToken start = inObject ? JsonToken.START_OBJECT : JsonToken.START_ARRAY;
     JsonToken end = inObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+    // The type information starts with "[", or with "{" for WRAPPER_OBJECT.
+    // A value that does not start this way is left to Jackson, as before.
     if (p.currentToken() != start) {
       return typeDeserializer.deserializeTypedFromAny(p, ctxt);
     }

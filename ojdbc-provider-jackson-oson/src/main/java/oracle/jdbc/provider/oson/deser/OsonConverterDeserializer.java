@@ -173,8 +173,12 @@ public class OsonConverterDeserializer<T> extends JsonDeserializer<T> {
         break;
       case VALUE_STRING:
       {
-        // A parser that is not an OsonParser (for example a buffer of tokens
-        // created by Jackson) has no OSON dates, so the value is read as text.
+        // An OSON date or timestamp is also returned as VALUE_STRING, so the
+        // OSON event is used to know which one it is. The parser is not always
+        // an OsonParser: when the class name is written in another property
+        // (EXTERNAL_PROPERTY), Jackson first copies the value into a buffer of
+        // tokens and reads it from there. That buffer has no OSON dates, so
+        // the value is read as text.
         OracleJsonParser.Event event = p instanceof OsonParser
             ? ((OsonParser) p).currentOsonEvent()
             : OracleJsonParser.Event.VALUE_STRING;
@@ -227,8 +231,7 @@ public class OsonConverterDeserializer<T> extends JsonDeserializer<T> {
   }
 
   /**
-   * Deserializes a value written with type information, converting it with the
-   * {@code AttributeConverter}.
+   * Deserializes a value written with type information.
    *
    * <p>Jackson calls this method instead of {@link #deserialize} when the
    * value has type information, for example when default typing is enabled on
@@ -255,6 +258,8 @@ public class OsonConverterDeserializer<T> extends JsonDeserializer<T> {
     boolean inObject = typeDeserializer.getTypeInclusion() == JsonTypeInfo.As.WRAPPER_OBJECT;
     JsonToken start = inObject ? JsonToken.START_OBJECT : JsonToken.START_ARRAY;
     JsonToken end = inObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+    // The type information starts with "[", or with "{" for WRAPPER_OBJECT.
+    // A value that does not start this way is left to Jackson, as before.
     if (p.currentToken() != start) {
       return typeDeserializer.deserializeTypedFromAny(p, ctxt);
     }

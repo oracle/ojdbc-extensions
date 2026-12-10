@@ -128,8 +128,7 @@ public class OsonConverterArrayDeserializer<T> extends JsonDeserializer<T[]> {
   }
 
   /**
-   * Deserializes an array written with type information, converting its
-   * elements with the {@code AttributeConverter}.
+   * Deserializes an array written with type information.
    *
    * <p>Jackson calls this method instead of {@link #deserialize} when the
    * value has type information, for example when default typing is enabled on
@@ -156,6 +155,8 @@ public class OsonConverterArrayDeserializer<T> extends JsonDeserializer<T[]> {
     boolean inObject = typeDeserializer.getTypeInclusion() == JsonTypeInfo.As.WRAPPER_OBJECT;
     JsonToken start = inObject ? JsonToken.START_OBJECT : JsonToken.START_ARRAY;
     JsonToken end = inObject ? JsonToken.END_OBJECT : JsonToken.END_ARRAY;
+    // The type information starts with "[", or with "{" for WRAPPER_OBJECT.
+    // A value that does not start this way is left to Jackson, as before.
     if (p.currentToken() != start) {
       return typeDeserializer.deserializeTypedFromAny(p, ctxt);
     }
