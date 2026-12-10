@@ -147,6 +147,16 @@ public final class TNSNames {
 
         // The service name is terminated by a space
         int serviceNameEnd = line.indexOf(' ');
+        if (serviceNameEnd < 0) {
+          // A parameter line with no space is not a valid "alias = (DESCRIPTION=...)"
+          // entry. This happens when the tnsnames.ora content is corrupt or was
+          // decoded from invalid/incomplete base64. Fail with a clear message
+          // rather than a StringIndexOutOfBoundsException from substring(0, -1).
+          throw new IllegalStateException(format(
+              "Malformed tnsnames.ora content: expected an entry of the form" +
+              " \"alias = (DESCRIPTION=...)\", but found no space separating the" +
+              " alias from its value in line: %s", line));
+        }
         String serviceName = line.substring(0, serviceNameEnd);
         ConsumerGroup consumerGroup = ConsumerGroup.fromServiceName(serviceName);
 
