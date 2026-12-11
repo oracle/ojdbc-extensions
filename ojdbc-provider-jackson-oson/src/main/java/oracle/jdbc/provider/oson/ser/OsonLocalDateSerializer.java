@@ -119,8 +119,7 @@ public class OsonLocalDateSerializer extends LocalDateSerializer {
       super.serialize(date, g, provider);
       return;
     }
-    if (g instanceof OsonGenerator) {
-      OsonGenerator generator = (OsonGenerator) g;
+    if (g instanceof OsonGenerator generator) {
       generator.writeLocalDate(date);
     }else {
       super.serialize(date, g, provider);

@@ -129,12 +129,12 @@ public class OsonDateSerializer extends DateSerializer {
       g.writeString(value.toString());
       return;
     }
-    if (g instanceof OsonGenerator) {
-      if(value instanceof Timestamp) {
-        ((OsonGenerator)g).writeTimeStamp((Timestamp) value);
+    if (g instanceof OsonGenerator generator) {
+      if(value instanceof Timestamp timestamp) {
+        generator.writeTimeStamp(timestamp);
         return;
       }
-      ((OsonGenerator)g).writeDate(value);
+      generator.writeDate(value);
       return;
     }
     super.serialize(value, g, provider);

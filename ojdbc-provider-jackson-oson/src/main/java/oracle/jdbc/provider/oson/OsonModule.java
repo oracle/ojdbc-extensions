@@ -221,8 +221,8 @@ public class OsonModule extends SimpleModule {
 
       @Override
       public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config, BeanDescription beanDesc, JsonDeserializer<?> deserializer) {
-        if(deserializer instanceof BeanDeserializer){
-          Iterator<SettableBeanProperty> properties = ((BeanDeserializer) deserializer).properties();
+        if(deserializer instanceof BeanDeserializer beanDeserializer){
+          Iterator<SettableBeanProperty> properties = beanDeserializer.properties();
           while (properties.hasNext()) {
             SettableBeanProperty property = properties.next();
             boolean deserializerAssigned = false;

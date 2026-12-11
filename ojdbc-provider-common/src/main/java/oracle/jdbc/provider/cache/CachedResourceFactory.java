@@ -227,10 +227,10 @@ public final class CachedResourceFactory<T> implements ResourceFactory<T> {
     catch (ExecutionException executionException) {
       Throwable cause = executionException.getCause();
 
-      if (cause instanceof Error)
-        throw (Error) cause;
-      else if (cause instanceof IllegalStateException)
-        throw (IllegalStateException) cause;
+      if (cause instanceof Error error)
+        throw error;
+      else if (cause instanceof IllegalStateException illegalStateException)
+        throw illegalStateException;
       else
         throw new IllegalStateException(cause);
     }

@@ -66,11 +66,9 @@ public final class Secret {
         secretBundle.getSecretBundleContent();
 
     if (secretBundleContentDetails instanceof
-        Base64SecretBundleContentDetails) {
+        Base64SecretBundleContentDetails base64SecretBundleContentDetails) {
 
-      String base64Secret =
-          ((Base64SecretBundleContentDetails)secretBundleContentDetails)
-              .getContent();
+      String base64Secret = base64SecretBundleContentDetails.getContent();
 
       return new Secret(base64Secret);
     }

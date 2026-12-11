@@ -107,8 +107,7 @@ public class OsonSqlDateDeserializer extends DateDeserializers.SqlDateDeserializ
    */
   @Override
   public Date deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    if( p instanceof OsonParser) {
-      OsonParser parser = (OsonParser) p;
+    if( p instanceof OsonParser parser) {
       if(parser.currentOsonEvent().equals(OracleJsonParser.Event.VALUE_DATE)) {
         LocalDateTime dateTime = parser.readLocalDateTime();
         return Date.valueOf(dateTime.toLocalDate());

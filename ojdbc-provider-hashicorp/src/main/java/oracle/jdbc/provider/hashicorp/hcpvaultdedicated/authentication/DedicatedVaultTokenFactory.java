@@ -350,17 +350,16 @@ public final class DedicatedVaultTokenFactory
     }
 
     @Override
-    public boolean equals(Object other) {
-      if (this == other) {
+    public boolean equals(Object obj) {
+      if (this == obj) {
         return true;
       }
-      if (!(other instanceof TokenCacheKey)) {
+      if (!(obj instanceof TokenCacheKey other)) {
         return false;
       }
 
-      TokenCacheKey that = (TokenCacheKey) other;
-      return authenticationMethod == that.authenticationMethod
-              && keyParts.equals(that.keyParts);
+      return authenticationMethod == other.authenticationMethod
+              && keyParts.equals(other.keyParts);
     }
   }
 

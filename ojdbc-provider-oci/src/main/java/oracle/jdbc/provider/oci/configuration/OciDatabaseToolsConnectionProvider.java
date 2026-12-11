@@ -147,11 +147,9 @@ public class OciDatabaseToolsConnectionProvider
         .getContent();
 
     /* check Type is Oracle Database */
-    if(!(dbToolsConnection instanceof DatabaseToolsConnectionOracleDatabase))
+    if(!(dbToolsConnection instanceof DatabaseToolsConnectionOracleDatabase connection))
       throw new IllegalStateException(
         "Unsupported class type: " + dbToolsConnection.getClass().getTypeName());
-    DatabaseToolsConnectionOracleDatabase connection =
-      (DatabaseToolsConnectionOracleDatabase) dbToolsConnection;
 
     /* check state is valid */
     LifecycleState state = connection.getLifecycleState();
@@ -254,9 +252,7 @@ public class OciDatabaseToolsConnectionProvider
     DatabaseToolsConnectionOracleDatabaseProxyClient proxyClient =
       connection.getProxyClient();
 
-    if (proxyClient instanceof DatabaseToolsConnectionOracleDatabaseProxyClientUserName) {
-      DatabaseToolsConnectionOracleDatabaseProxyClientUserName proxyClientUserName =
-        (DatabaseToolsConnectionOracleDatabaseProxyClientUserName) proxyClient;
+    if (proxyClient instanceof DatabaseToolsConnectionOracleDatabaseProxyClientUserName proxyClientUserName) {
 
       /* check if proxyClient has password or roles */
       if (proxyClientUserName.getUserPassword() != null || proxyClientUserName.getRoles() != null) {
@@ -279,12 +275,11 @@ public class OciDatabaseToolsConnectionProvider
    */
   private Secret getSecret(DatabaseToolsUserPassword userPassword) {
     /* check the value type of Database Tools user password is SECRETID */
-    if (!(userPassword instanceof DatabaseToolsUserPasswordSecretId))
+    if (!(userPassword instanceof DatabaseToolsUserPasswordSecretId databasUserPassword))
       throw new IllegalStateException(
         "Unsupported class type: " + userPassword.getClass().getTypeName());
 
-    String secretId = ((DatabaseToolsUserPasswordSecretId) userPassword)
-      .getSecretId();
+    String secretId = databasUserPassword.getSecretId();
 
     return requestSecretFromOCI(secretId);
   }
@@ -298,13 +293,11 @@ public class OciDatabaseToolsConnectionProvider
   private Secret getSecret(
     DatabaseToolsKeyStoreContent keyStoreContent) {
     /* check the value type of Database Tools Key Store content is SECRETID */
-    if (!(keyStoreContent instanceof DatabaseToolsKeyStoreContentSecretId))
+    if (!(keyStoreContent instanceof DatabaseToolsKeyStoreContentSecretId databasUserPassword))
       throw new IllegalStateException(
         "Unsupported class type: " + keyStoreContent.getClass().getTypeName());
 
-      String secretId =
-        ((DatabaseToolsKeyStoreContentSecretId) keyStoreContent)
-          .getSecretId();
+      String secretId = databasUserPassword.getSecretId();
 
     return requestSecretFromOCI(secretId);
   }
@@ -318,13 +311,11 @@ public class OciDatabaseToolsConnectionProvider
   private Secret getSecret(
     DatabaseToolsKeyStorePassword keyStorePassword) {
     /* check the value type of Database Tools Key Store password is SECRETID */
-    if (!(keyStorePassword instanceof DatabaseToolsKeyStorePasswordSecretId))
+    if (!(keyStorePassword instanceof DatabaseToolsKeyStorePasswordSecretId databasUserPassword))
       throw new IllegalStateException(
         "Unsupported class type: " + keyStorePassword.getClass().getTypeName());
 
-    String secretId =
-      ((DatabaseToolsKeyStorePasswordSecretId) keyStorePassword)
-        .getSecretId();
+    String secretId = databasUserPassword.getSecretId();
 
     return requestSecretFromOCI(secretId);
   }

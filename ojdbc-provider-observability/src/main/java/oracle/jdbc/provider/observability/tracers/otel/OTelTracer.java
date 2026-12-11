@@ -138,8 +138,7 @@ public class OTelTracer implements ObservabilityTracer {
       return span;
     } else {
       // End the Span after the round-trip.
-      if (userContext instanceof Span) {
-        final Span span = (Span) userContext;
+      if (userContext instanceof Span span) {
         Boolean isErrorObj = traceContext.isCompletedExceptionally();
         boolean hasError = isErrorObj != null && isErrorObj;
         span.setStatus(hasError ? StatusCode.ERROR : StatusCode.OK);
@@ -147,8 +146,7 @@ public class OTelTracer implements ObservabilityTracer {
           Throwable throwable = traceContext.getThrowable();
           if (throwable != null) {
             span.setAttribute(ERROR_TYPE_ATTRIBUTE, throwable.getClass().getName());
-            if (throwable instanceof SQLException) {
-              SQLException sqlEx = (SQLException) throwable;
+            if (throwable instanceof SQLException sqlEx) {
               span.setAttribute(DB_RESPONSE_STATUS_CODE_ATTRIBUTE, String.format("ORA-%05d", sqlEx.getErrorCode()));
             }
           }
