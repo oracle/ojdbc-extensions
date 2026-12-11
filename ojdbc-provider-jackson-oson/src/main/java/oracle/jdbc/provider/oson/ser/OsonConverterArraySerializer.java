@@ -114,20 +114,40 @@ public class OsonConverterArraySerializer extends ArraySerializerBase<Object[]> 
    */
   @Override
   public void serialize(Object[] value, JsonGenerator gen, SerializerProvider provider) throws IOException {
-    int len = value.length;
     gen.writeStartArray();
+    serializeContents(value, gen, provider);
+    gen.writeEndArray();
+  }
 
-    for (int i = 0; i < len; i++) {
-      if (value[i] == null) {
+  /**
+   * Writes the elements of the array, converting each element using the
+   * `AttributeConverter` when needed.
+   *
+   * <p>This method writes only the elements, not the start and end of the array.
+   * It is called by {@link #serialize}. It is also called by
+   * {@link ArraySerializerBase#serializeWithType}, which Jackson uses when the
+   * array is written together with its type information. That inherited method
+   * writes the type information and the start and end of the array, and calls
+   * this method to write the elements, so this class does not need to override
+   * {@code serializeWithType}.</p>
+   *
+   * @param value    the array of objects to serialize
+   * @param gen      the JSON generator used to write the JSON output
+   * @param provider the serializer provider
+   * @throws IOException if an I/O error occurs during serialization
+   */
+  @Override
+  protected void serializeContents(Object[] value, JsonGenerator gen, SerializerProvider provider)
+      throws IOException {
+    for (Object element : value) {
+      if (element == null) {
         gen.writeNull();
-      }else if(requiredType.isAssignableFrom(value[i].getClass())){
-        gen.writeObject(value[i]);
+      } else if (requiredType.isAssignableFrom(element.getClass())) {
+        gen.writeObject(element);
       } else {
-        Object convertedValue = attributeConverter.convertToDatabaseColumn(value[i]);
-        gen.writeObject(convertedValue);
+        gen.writeObject(attributeConverter.convertToDatabaseColumn(element));
       }
     }
-    gen.writeEndArray();
   }
 
   // The following methods are inherited but are not used in this serializer.
@@ -135,11 +155,6 @@ public class OsonConverterArraySerializer extends ArraySerializerBase<Object[]> 
   @Override
   public JsonSerializer<?> _withResolved(BeanProperty prop, Boolean unwrapSingle) {
     return null;
-  }
-
-  @Override
-  protected void serializeContents(Object[] value, JsonGenerator jgen, SerializerProvider provider){
-    // no-op
   }
 
   @Override

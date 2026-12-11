@@ -46,6 +46,9 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
 import com.fasterxml.jackson.databind.ser.ContextualSerializer;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.type.WritableTypeId;
+import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
 
@@ -138,5 +141,33 @@ public class OsonEnumSerializer extends JsonSerializer<Enum<?>> implements Conte
       }
     }
     return new OsonEnumSerializer(false,false);
+  }
+
+  /**
+   * Serializes an enum together with its type information.
+   *
+   * <p>Jackson calls this method instead of {@link #serialize} when type
+   * information must be written with the value, for example when default typing
+   * is enabled on the {@code ObjectMapper} or {@code @JsonTypeInfo} is used.
+   * The type information is written around the value, and the value itself is
+   * written by {@link #serialize}, so it is stored in the same OSON format as
+   * without type information.</p>
+   *
+   * <p>The enum is written as its name or as its ordinal, in the same way as
+   * {@link #serialize}.</p>
+   *
+   * @param value the value to serialize
+   * @param gen the generator used to write the value
+   * @param provider the serializer provider
+   * @param typeSer the serializer that writes the type information
+   * @throws IOException if the value cannot be written
+   */
+  @Override
+  public void serializeWithType(Enum<?> value, JsonGenerator gen, SerializerProvider provider,
+                                TypeSerializer typeSer) throws IOException {
+    WritableTypeId typeId = typeSer.writeTypePrefix(gen, typeSer.typeId(value, isEnumerated && isEnumeratedString
+        ? JsonToken.VALUE_STRING : JsonToken.VALUE_NUMBER_INT));
+    serialize(value, gen, provider);
+    typeSer.writeTypeSuffix(gen, typeId);
   }
 }

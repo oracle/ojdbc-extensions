@@ -41,6 +41,9 @@ package oracle.jdbc.provider.oson.ser;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.type.WritableTypeId;
+import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
 import jakarta.persistence.AttributeConverter;
 
 import java.io.IOException;
@@ -119,5 +122,29 @@ public class OsonConverterSerializer extends JsonSerializer<Object> {
 
     Object convertedValue = attributeConverter.convertToDatabaseColumn(value);
     gen.writeObject(convertedValue);
+  }
+
+  /**
+   * Serializes a value converted with the {@code AttributeConverter} together with its type information.
+   *
+   * <p>Jackson calls this method instead of {@link #serialize} when type
+   * information must be written with the value, for example when default typing
+   * is enabled on the {@code ObjectMapper} or {@code @JsonTypeInfo} is used.
+   * The type information is written around the value, and the value itself is
+   * written by {@link #serialize}, so it is stored in the same OSON format as
+   * without type information.</p>
+   *
+   * @param value the value to serialize
+   * @param gen the generator used to write the value
+   * @param provider the serializer provider
+   * @param typeSer the serializer that writes the type information
+   * @throws IOException if the value cannot be written
+   */
+  @Override
+  public void serializeWithType(Object value, JsonGenerator gen, SerializerProvider provider,
+                                TypeSerializer typeSer) throws IOException {
+    WritableTypeId typeId = typeSer.writeTypePrefix(gen, typeSer.typeId(value, JsonToken.VALUE_EMBEDDED_OBJECT));
+    serialize(value, gen, provider);
+    typeSer.writeTypeSuffix(gen, typeId);
   }
 }
