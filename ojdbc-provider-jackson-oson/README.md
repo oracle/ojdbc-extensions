@@ -76,6 +76,18 @@ be present in the same directory as this jar.
 ## Usage
 Usage Examples for Oracle Jackson OSON Provider Extensions can be found at [ojdbc-provider-samples](../ojdbc-provider-samples/src/main/java/oracle/jdbc/provider/oson/sample)
 
+## Using a custom ObjectMapper
+By default, the provider uses its own `ObjectMapper`. To use a mapper with your own
+configuration, create it with `JacksonOsonConverter.createDefaultObjectMapper`, customize it,
+and pass it to the `JacksonOsonConverter` constructor:
+
+```java
+OsonFactory factory = new OsonFactory();
+ObjectMapper mapper = JacksonOsonConverter.createDefaultObjectMapper(factory);
+// add your own configuration to the mapper
+JacksonOsonConverter converter = new JacksonOsonConverter(factory, mapper);
+```
+
 ## Samples Explanation
 - **[AccessJsonColumnUsingPOJOAndJsonProvider](../ojdbc-provider-samples/src/main/java/oracle/jdbc/provider/oson/sample/AccessJsonColumnUsingPOJOAndJsonProvider.java)**: 
   Demonstrates the usage of the Jackson OSON provider to serialize a Plain Old Java Object (POJO) to OSON 

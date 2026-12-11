@@ -98,14 +98,50 @@ public class JacksonOsonConverter implements OsonConverter{
   }
 
   /**
-   * Creates a converter using the given OSON factory.
+   * Creates a converter that uses the given OSON factory and an object mapper
+   * with the default OSON configuration.
    *
    * @param osonFactory OSON factory used by this converter
    * @throws NullPointerException if the factory is {@code null}
    */
   public JacksonOsonConverter(OsonFactory osonFactory) {
+    this(osonFactory, createConfiguredMapper(
+        Objects.requireNonNull(osonFactory, "osonFactory must not be null")));
+  }
+
+  /**
+   * Creates a converter that uses the given OSON factory and object mapper.
+   *
+   * <p>Use this constructor when you need a specific or custom object mapper
+   * to serialize and deserialize values. To keep the default configuration
+   * and add to it, start from {@link #createDefaultObjectMapper(OsonFactory)}.</p>
+   *
+   * <p>The converter keeps a reference to the given mapper. Configure the
+   * mapper before passing it to this constructor.</p>
+   *
+   * @param osonFactory OSON factory used by this converter
+   * @param objectMapper object mapper used to serialize and deserialize values
+   * @throws NullPointerException if the factory or the mapper is {@code null}
+   */
+  public JacksonOsonConverter(OsonFactory osonFactory, ObjectMapper objectMapper) {
     this.osonFactory = Objects.requireNonNull(osonFactory, "osonFactory must not be null");
-    this.om = createConfiguredMapper(osonFactory);
+    this.om = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+  }
+
+  /**
+   * Creates a new object mapper with the default OSON configuration.
+   *
+   * <p>The returned mapper has the same configuration that a converter
+   * created without a custom mapper uses. Customize it as needed, then pass it to
+   * {@link #JacksonOsonConverter(OsonFactory, ObjectMapper)}.</p>
+   *
+   * @param osonFactory OSON factory used by the mapper
+   * @return a new object mapper with the default OSON configuration
+   * @throws NullPointerException if the factory is {@code null}
+   */
+  public static ObjectMapper createDefaultObjectMapper(OsonFactory osonFactory) {
+    return createConfiguredMapper(
+        Objects.requireNonNull(osonFactory, "osonFactory must not be null"));
   }
 
   /**
