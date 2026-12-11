@@ -159,7 +159,7 @@ public class OsonDateDeserializer extends DateDeserializers.DateDeserializer {
         LocalDateTime dateTime = parser.readLocalDateTime();
         return Timestamp.valueOf(dateTime);
       }
-      switch (p.getCurrentTokenId()) {
+      switch (p.currentTokenId()) {
         case JsonTokenId.ID_STRING: {
           if (isTemporalTime) {
             return Time.valueOf(p.getText().trim());

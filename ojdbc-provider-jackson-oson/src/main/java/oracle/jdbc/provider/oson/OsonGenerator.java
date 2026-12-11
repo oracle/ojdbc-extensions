@@ -42,6 +42,7 @@ package oracle.jdbc.provider.oson;
 import com.fasterxml.jackson.core.Base64Variant;
 import com.fasterxml.jackson.core.ObjectCodec;
 import com.fasterxml.jackson.core.base.GeneratorBase;
+import com.fasterxml.jackson.core.io.IOContext;
 import com.fasterxml.jackson.core.json.JsonWriteContext;
 import oracle.jdbc.driver.json.tree.OracleJsonDateImpl;
 import oracle.jdbc.driver.json.tree.OracleJsonTimestampImpl;
@@ -90,9 +91,11 @@ public class OsonGenerator extends GeneratorBase {
    * @param codec The codec for object serialization.
    * @param gen The OracleJsonGenerator instance.
    * @param out The output stream to write JSON content to.
+   * @param ioContext the Jackson IOContext.
    */
-  protected OsonGenerator(int features, ObjectCodec codec, OracleJsonGenerator gen, OutputStream out) {
-    super(features, codec);
+  protected OsonGenerator(int features, ObjectCodec codec, OracleJsonGenerator gen, OutputStream out,
+      IOContext ioContext) {
+    super(features, codec, ioContext);
     this.out = out;
     this.gen = gen;
   }
@@ -103,9 +106,11 @@ public class OsonGenerator extends GeneratorBase {
    * @param features The features for the generator.
    * @param codec The codec for object serialization.
    * @param gen The OracleJsonGenerator instance.
+   * @param ioContext the Jackson IOContext.
    */
-  protected OsonGenerator(int features, ObjectCodec codec, OracleJsonGenerator gen) {
-    super(features, codec);
+  protected OsonGenerator(int features, ObjectCodec codec, OracleJsonGenerator gen,
+      IOContext ioContext) {
+    super(features, codec, ioContext);
     this.gen = gen;
 
   }

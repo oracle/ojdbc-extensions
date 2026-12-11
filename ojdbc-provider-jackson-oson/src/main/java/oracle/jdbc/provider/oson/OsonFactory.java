@@ -126,14 +126,14 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonGenerator createGenerator(OutputStream out, JsonEncoding enc) throws IOException {
     logger.log(Level.FINEST, "createGenerator(OutputStream, JsonEncoding)");
-    IOContext ctxt = _createContext(out, true);
+    IOContext ctxt = _createContext(_createContentReference(out), true);
     ctxt.setEncoding(enc);
     if (_outputDecorator != null) {
       out = _outputDecorator.decorate(ctxt, out);
     }
 
     OsonGenerator g = new OsonGenerator(_generatorFeatures, null,
-        factory.createJsonBinaryGenerator(out), out);
+        factory.createJsonBinaryGenerator(out), out, ctxt);
     ObjectCodec codec = getCodec();
     if (codec != null) {
       g.setCodec(codec);
@@ -156,7 +156,7 @@ public class OsonFactory extends JsonFactory {
     logger.log(Level.FINEST, "createGenerator(Writer)");
     IOContext ctxt = _createContext(_createContentReference(out), true);
     OsonGenerator g = new OsonGenerator(_generatorFeatures, null,
-        factory.createJsonTextGenerator(_decorate(out,ctxt)));
+        factory.createJsonTextGenerator(_decorate(out,ctxt)), ctxt);
     ObjectCodec codec = getCodec();
     if (codec != null) {
       g.setCodec(codec);
@@ -205,7 +205,7 @@ public class OsonFactory extends JsonFactory {
   public JsonGenerator createGenerator(File f, JsonEncoding enc) throws IOException {
     logger.log(Level.FINEST, "createGenerator(File, JsonEncoding)");
     OutputStream out = new FileOutputStream(f);
-    IOContext ctxt = _createContext(out, true);
+    IOContext ctxt = _createContext(_createContentReference(out), true);
     ctxt.setEncoding(enc);
     if (enc == JsonEncoding.UTF8 && _outputDecorator != null) {
       out = _outputDecorator.decorate(ctxt, out);
@@ -221,7 +221,7 @@ public class OsonFactory extends JsonFactory {
    */
   public JsonGenerator createGenerator(OracleJsonGenerator oGen) {
     logger.log(Level.FINEST, "createGenerator(OracleJsonGenerator)");
-    OsonGenerator g = new OsonGenerator(_generatorFeatures, null, oGen);
+    OsonGenerator g = new OsonGenerator(_generatorFeatures, (ObjectCodec) null, oGen, (IOContext) null);
     ObjectCodec codec = getCodec();
     if (codec != null) {
       g.setCodec(codec);
@@ -241,7 +241,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(byte[] data) {
     logger.log(Level.FINEST, "createParser(byte[])");
-    IOContext ctxt = _createContext(data, true);
+    IOContext ctxt = _createContext(_createContentReference(data), true);
     return _createParser(data, 0, data.length, ctxt);
   }
 
@@ -254,7 +254,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(char[] content) {
     logger.log(Level.FINEST, "createParser(char[])");
-    IOContext ctxt = _createContext(content, true);
+    IOContext ctxt = _createContext(_createContentReference(content), true);
     return _createParser(content, 0, content.length, ctxt, false);
   }
 
@@ -264,11 +264,11 @@ public class OsonFactory extends JsonFactory {
    * @param f The file containing JSON content.
    * @return A custom OsonParser instance.
    */
-  @SuppressWarnings({ "deprecation", "resource" })
+  @SuppressWarnings({ "resource" })
   @Override
   public JsonParser createParser(File f) throws IOException {
     logger.log(Level.FINEST, "createParser(File)");
-    IOContext ctxt = _createContext(f, true);
+    IOContext ctxt = _createContext(_createContentReference(f), true);
     InputStream in = new FileInputStream(f);
     if (_inputDecorator != null) {
       in = _inputDecorator.decorate(ctxt, in);
@@ -285,7 +285,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(Reader r) throws IOException {
     logger.log(Level.FINEST, "createParser(Reader)");
-    IOContext ctxt = _createContext(r, true);
+    IOContext ctxt = _createContext(_createContentReference(r), true);
     return _createParser(_decorate(r,ctxt), ctxt);
   }
 
@@ -298,7 +298,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(InputStream in) throws IOException {
     logger.log(Level.FINEST, "createParser(InputStream)");
-    IOContext ctxt = _createContext(in, true);
+    IOContext ctxt = _createContext(_createContentReference(in), true);
     return _createParser(_decorate(in, ctxt), ctxt);
   }
 
@@ -311,7 +311,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(String content) throws IOException {
     logger.log(Level.FINEST, "createParser(String)");
-    IOContext ctxt = _createContext(content, true);
+    IOContext ctxt = _createContext(_createContentReference(content), true);
     return _createParser(content.toCharArray(), 0, content.length(), ctxt, false);
   }
 
@@ -326,7 +326,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(URL url) throws IOException {
     logger.log(Level.FINEST, "createParser(URL)");
-    IOContext ctxt = _createContext(url, true);
+    IOContext ctxt = _createContext(_createContentReference(url), true);
     InputStream in = _optimizedStreamFromURL(url);
     if (_inputDecorator != null) {
       in = _inputDecorator.decorate(ctxt, in);
@@ -347,7 +347,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(byte[] data, int offset, int len) throws IOException {
     logger.log(Level.FINEST, "createParser(byte[], int, int)");
-    IOContext ctxt = _createContext(data, true);
+    IOContext ctxt = _createContext(_createContentReference(data, offset, len), true);
     if (_inputDecorator != null) {
       InputStream in = _inputDecorator.decorate(ctxt, data, offset, len);
       if (in != null) {
@@ -369,7 +369,7 @@ public class OsonFactory extends JsonFactory {
   @Override
   public JsonParser createParser(char[] content, int offset, int len) throws IOException {
     logger.log(Level.FINEST, "createParser(char[], int, int)");
-    IOContext ctxt = _createContext(content, true);
+    IOContext ctxt = _createContext(_createContentReference(content, offset, len), true);
     Reader r = new CharArrayReader(content, offset, len);
     if (_inputDecorator != null) {
       r = _inputDecorator.decorate(ctxt, r);
