@@ -47,6 +47,7 @@ import java.time.*;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * The Employee class represents an employee with various personal and employment details.
@@ -230,6 +231,7 @@ public class Employee {
   private Long salaryBoxed;
   private Float performanceScoreBoxed;
   private Double bonusBoxed;
+  private UUID ociAccountId;
 
   /**
    * Default constructor for the Employee class.
@@ -257,6 +259,7 @@ public class Employee {
    * @param active whether the employee is currently active
    * @param rawData raw binary data associated with the employee
    * @param phones the list of phone contact information for the employee
+   * @param ociAccountId the employee's OCI account id
    */
   public Employee(int employeeId, BigDecimal salary, BigInteger largeNumber, String firstName, String middleInitial,
                   String lastName, Date hireDate, Time startTime, Timestamp lastUpdated, LocalDateTime localDateTime,
@@ -266,7 +269,7 @@ public class Employee {
                   long logoutTime, ZonedDateTime vacationZonedDateTime, short deptId, long employeeCode, byte grade,
                   float bonus, double prevSalary, char gender, Period totalPeriod, Integer idBoxed, Boolean isActiveBoxed,
                   Byte rankBoxed, Character genderBoxed, Short ageBoxed, Long salaryBoxed, Float performanceScoreBoxed,
-                  Double bonusBoxed, java.util.Date hireUtilDate) {
+                  Double bonusBoxed, java.util.Date hireUtilDate, UUID ociAccountId) {
     this.employeeId = employeeId;
     this.salary = salary;
     this.largeNumber = largeNumber;
@@ -308,6 +311,7 @@ public class Employee {
     this.performanceScoreBoxed = performanceScoreBoxed;
     this.bonusBoxed = bonusBoxed;
     this.hireUtilDate = hireUtilDate;
+    this.ociAccountId = ociAccountId;
   }
 
 // Getters and Setters
@@ -954,8 +958,13 @@ public class Employee {
     this.hireUtilDate = hireUtilDate;
   }
 
+  public UUID getOciAccountId() {
+    return ociAccountId;
+  }
 
-
+  public void setOciAccountId(UUID ociAccountId) {
+    this.ociAccountId = ociAccountId;
+  }
 
   /**
    * Provides a string representation of the Employee object.
@@ -1006,6 +1015,7 @@ public class Employee {
             ", salaryBoxed=" + salaryBoxed +
             ", performanceScoreBoxed=" + performanceScoreBoxed +
             ", bonusBoxed=" + bonusBoxed +
+            ", ociAccountId=" + ociAccountId +
             '}';
   }
 
@@ -1050,7 +1060,8 @@ public class Employee {
             && Objects.equals(ageBoxed, employee.ageBoxed)
             && Objects.equals(salaryBoxed, employee.salaryBoxed)
             && Objects.equals(performanceScoreBoxed, employee.performanceScoreBoxed)
-            && Objects.equals(bonusBoxed, employee.bonusBoxed);
+            && Objects.equals(bonusBoxed, employee.bonusBoxed)
+            && Objects.equals(ociAccountId, employee.ociAccountId);
   }
 
   @Override
@@ -1062,6 +1073,7 @@ public class Employee {
             offsetDateTime, yearJoined, durationOfEmployment,
             Arrays.hashCode(picture), resume, Arrays.hashCode(rawData), phones,
             vacationZonedDateTime, totalPeriod, idBoxed, isActiveBoxed,
-            rankBoxed, genderBoxed, ageBoxed, salaryBoxed, performanceScoreBoxed, bonusBoxed);
+            rankBoxed, genderBoxed, ageBoxed, salaryBoxed, performanceScoreBoxed, bonusBoxed,
+            ociAccountId);
   }
 }
